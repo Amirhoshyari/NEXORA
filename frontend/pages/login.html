@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>ورود به NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .auth-description {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .auth-form button {
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .auth-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #loginMessage {
+            min-height: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            color: var(--muted);
+        }
+
+        .auth-footer a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        .auth-home {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <main class="auth-page">
+        <section class="auth-card">
+
+            <div class="auth-logo">NEXORA</div>
+
+            <h1>خوش برگشتی!</h1>
+
+            <p class="auth-description">
+                برای ورود به مرکز فرماندهی هوشمند خود وارد شو.
+            </p>
+
+            <form class="auth-form" id="loginForm">
+
+                <input
+                    type="email"
+                    id="loginEmail"
+                    name="email"
+                    placeholder="آدرس ایمیل"
+                    autocomplete="email"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    name="password"
+                    placeholder="رمز عبور"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    ورود به حساب
+                </button>
+
+                <p id="loginMessage" role="status" aria-live="polite"></p>
+
+            </form>
+
+            <div class="auth-footer">
+                حساب کاربری نداری؟
+                <a href="./register.html">ثبت‌نام کن</a>
+            </div>
+
+            <a class="auth-home" href="./index.html">
+                بازگشت به صفحه اصلی
+            </a>
+
+        </section>
+    </main>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            if (typeof isLoggedIn === "function" && isLoggedIn()) {
+                window.location.href = "./dashboard.html";
+            }
+        });
+    </script>
+
+</body>
+</html>

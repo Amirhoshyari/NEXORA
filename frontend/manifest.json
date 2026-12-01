@@ -1,0 +1,49 @@
+
+{
+  "id": "./pages/index.html",
+  "name": "NEXORA - مرکز فرماندهی هوشمند",
+  "short_name": "NEXORA",
+  "description": "دستیار هوشمند شخصی برای مدیریت کارها، یادداشت‌ها و برنامه‌ها",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./pages/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#080d19",
+  "background_color": "#080d19",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./assets/screenshots/nexora-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "داشبورد دسکتاپ NEXORA"
+    },
+    {
+      "src": "./assets/screenshots/nexora-mobile.png",
+      "sizes": "400x557",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "داشبورد موبایل NEXORA"
+    }
+  ]
+}

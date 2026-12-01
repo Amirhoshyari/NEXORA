@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>مدیریت وظایف | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .tasks-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .tasks-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 5%;
+        }
+
+        /* HEADER */
+
+        .tasks-heading {
+            margin-bottom: 28px;
+        }
+
+        .tasks-heading h1 {
+            font-size: 27px;
+            line-height: 1.7;
+        }
+
+        .tasks-heading p {
+            margin-top: 8px;
+            color: var(--muted);
+            line-height: 1.9;
+        }
+
+        /* SUMMARY */
+
+        .tasks-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .tasks-summary-card {
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .tasks-summary-card span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .tasks-summary-card strong {
+            display: block;
+            margin-top: 10px;
+            color: var(--secondary);
+            font-size: 27px;
+        }
+
+        /* FORM */
+
+        .tasks-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .tasks-form input {
+            flex: 1;
+            min-width: 0;
+            min-height: 48px;
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .tasks-form input::placeholder {
+            color: var(--muted);
+        }
+
+        .tasks-form button {
+            min-height: 48px;
+            padding: 11px 22px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .tasks-form button:hover {
+            filter: brightness(1.12);
+            transform: translateY(-2px);
+        }
+
+        /* LIST HEADER */
+
+        .tasks-list-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .tasks-list-heading h2 {
+            font-size: 19px;
+        }
+
+        /* TASK LIST */
+
+        .tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 18px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            transition: border-color 0.2s ease,
+                        transform 0.2s ease;
+        }
+
+        .task-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .task-item.completed {
+            opacity: 0.65;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+        }
+
+        .task-title {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            line-height: 1.9;
+        }
+
+        .task-actions {
+            display: flex;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+
+        .task-actions button {
+            min-height: 38px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface-light);
+            color: var(--text);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+            transition: 0.2s ease;
+        }
+
+        .task-actions button:hover {
+            border-color: var(--primary);
+        }
+
+        /* EMPTY STATE */
+
+        .task-empty {
+            padding: 35px 20px;
+            text-align: center;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 16px;
+            line-height: 2;
+        }
+
+        /* TABLET */
+
+        @media (max-width: 850px) {
+            .tasks-layout {
+                flex-direction: column;
+            }
+
+            .tasks-main {
+                padding: 28px 4%;
+            }
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 550px) {
+            .tasks-main {
+                padding: 22px 13px;
+            }
+
+            .tasks-heading {
+                margin-bottom: 20px;
+            }
+
+            .tasks-heading h1 {
+                font-size: 21px;
+            }
+
+            .tasks-heading p {
+                font-size: 13px;
+            }
+
+            .tasks-summary {
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+
+            .tasks-summary-card {
+                padding: 15px 12px;
+                border-radius: 13px;
+            }
+
+            .tasks-summary-card span {
+                font-size: 11px;
+            }
+
+            .tasks-summary-card strong {
+                font-size: 23px;
+            }
+
+            .tasks-form {
+                flex-direction: column;
+                gap: 10px;
+                padding: 13px;
+                margin-bottom: 24px;
+                border-radius: 14px;
+            }
+
+            .tasks-form input,
+            .tasks-form button {
+                width: 100%;
+                min-height: 46px;
+                font-size: 13px;
+            }
+
+            .tasks-list-heading h2 {
+                font-size: 16px;
+            }
+
+            .task-item {
+                align-items: stretch;
+                flex-direction: column;
+                gap: 12px;
+                padding: 15px;
+                border-radius: 13px;
+            }
+
+            .task-title {
+                font-size: 13px;
+            }
+
+            .task-actions {
+                width: 100%;
+            }
+
+            .task-actions button {
+                flex: 1;
+                min-height: 40px;
+            }
+
+            .task-empty {
+                padding: 25px 14px;
+                font-size: 13px;
+            }
+        }
+
+        /* SMALL MOBILE */
+
+        @media (max-width: 360px) {
+            .tasks-main {
+                padding: 17px 10px;
+            }
+
+            .tasks-heading h1 {
+                font-size: 19px;
+            }
+
+            .tasks-summary-card {
+                padding: 13px 9px;
+            }
+
+            .tasks-summary-card strong {
+                font-size: 21px;
+            }
+
+            .task-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="tasks-layout">
+
+        <div data-component="sidebar"></div>
+
+        <main class="tasks-main">
+
+            <section class="tasks-heading">
+                <h1>✓ مدیریت وظایف</h1>
+                <p>
+                    کارهای روزانه خودت رو ثبت کن و پیشرفتت رو دنبال کن.
+                </p>
+            </section>
+
+            <section class="tasks-summary">
+
+                <div class="tasks-summary-card">
+                    <span>کل وظایف</span>
+                    <strong data-tasks-total>۰</strong>
+                </div>
+
+                <div class="tasks-summary-card">
+                    <span>وظایف انجام‌شده</span>
+                    <strong data-tasks-completed>۰</strong>
+                </div>
+
+            </section>
+
+            <form class="tasks-form" onsubmit="return false;">
+
+                <input
+                    type="text"
+                    data-task-input
+                    placeholder="وظیفه جدیدت رو بنویس..."
+                    autocomplete="off"
+                    aria-label="وظیفه جدید"
+                >
+
+                <button type="button" data-task-add>
+                    + افزودن وظیفه
+                </button>
+
+            </form>
+
+            <section>
+
+                <div class="tasks-list-heading">
+                    <h2>فهرست وظایف من</h2>
+                </div>
+
+                <div
+                    class="tasks-list"
+                    data-task-list
+                ></div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/tasks.js"></script>
+
+</body>
+</html>

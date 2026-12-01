@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>یادآورها | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        .reminders-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .reminders-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 5%;
+        }
+
+        .reminders-heading {
+            margin-bottom: 30px;
+        }
+
+        .reminders-heading p {
+            margin-top: 10px;
+            color: var(--muted);
+        }
+
+        .reminders-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 22px;
+            margin-bottom: 30px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .reminders-form input,
+        .reminders-form textarea {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .reminders-form textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .reminders-form label {
+            font-weight: 600;
+        }
+
+        .reminder-date-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .reminder-date-fields input {
+            direction: ltr;
+            text-align: center;
+        }
+
+        .reminder-date-hint {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+
+        .reminders-form button {
+            align-self: flex-start;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .reminders-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .reminder-item {
+            padding: 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .reminder-item h3 {
+            margin-bottom: 10px;
+        }
+
+        .reminder-item p {
+            line-height: 1.9;
+            color: var(--muted);
+        }
+
+        .reminder-date {
+            display: block;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+
+        .reminder-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .reminder-actions button {
+            padding: 9px 15px;
+            border: none;
+            border-radius: 9px;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .reminder-edit {
+            background: var(--primary);
+        }
+
+        .reminder-delete {
+            background: #d94c62;
+        }
+
+        .reminder-completed {
+            opacity: 0.6;
+        }
+
+        .reminder-empty {
+            grid-column: 1 / -1;
+            padding: 25px;
+            text-align: center;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        @media (max-width: 850px) {
+            .reminders-layout {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .reminders-main {
+                padding: 22px 14px;
+            }
+
+            .reminders-list {
+                grid-template-columns: 1fr;
+            }
+
+            .reminder-date-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="reminders-layout">
+
+        <div data-component="sidebar"></div>
+
+        <main class="reminders-main">
+
+            <section class="reminders-heading">
+                <h1>⏰ یادآورهای من</h1>
+                <p>
+                    برای کارها و اتفاقات مهمت یادآور بساز تا چیزی را فراموش نکنی.
+                </p>
+            </section>
+
+            <form class="reminders-form" data-reminder-form>
+
+                <label for="reminder-title">عنوان یادآور</label>
+
+                <input
+                    type="text"
+                    id="reminder-title"
+                    data-reminder-title
+                    maxlength="200"
+                    placeholder="مثلاً جلسه کاری"
+                    required
+                >
+
+                <label for="reminder-description">توضیحات</label>
+
+                <textarea
+                    id="reminder-description"
+                    data-reminder-description
+                    placeholder="توضیحات یادآور را وارد کن..."
+                ></textarea>
+
+                <label>تاریخ شمسی و ساعت یادآوری</label>
+
+                <div class="reminder-date-fields">
+
+                    <input
+                        type="text"
+                        id="reminder-date"
+                        data-reminder-date
+                        placeholder="۱۴۰۵/۰۹/۰۵"
+                        inputmode="numeric"
+                        maxlength="10"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <input
+                        type="time"
+                        id="reminder-time"
+                        data-reminder-time
+                        required
+                    >
+
+                </div>
+
+                <p class="reminder-date-hint">
+                    تاریخ را به شکل سال/ماه/روز وارد کن؛ مثال: ۱۴۰۵/۰۹/۰۵
+                </p>
+
+                <button type="submit" data-reminder-submit>
+                    + ثبت یادآور
+                </button>
+
+            </form>
+
+            <section>
+
+                <h2 style="margin-bottom: 20px;">
+                    یادآورهای ذخیره‌شده
+                </h2>
+
+                <div
+                    class="reminders-list"
+                    data-reminder-list>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/reminders.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,106 @@
+
+/* =================================
+   NEXORA - RESPONSIVE HEADER
+================================= */
+
+.nexora-header {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 75px;
+    padding: 15px 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    direction: rtl;
+    position: relative;
+    z-index: 100;
+}
+
+/* LOGO */
+
+.header-logo {
+    color: var(--primary);
+    font-size: 27px;
+    font-weight: 900;
+    text-decoration: none;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+/* NAVIGATION */
+
+.header-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+.header-nav a,
+.header-settings {
+    color: var(--text);
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.3s ease;
+    white-space: nowrap;
+}
+
+.header-nav a:hover,
+.header-settings:hover {
+    color: var(--secondary);
+}
+
+/* SETTINGS */
+
+.header-settings {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+    .nexora-header {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        padding: 14px 4%;
+        gap: 12px;
+    }
+
+    .header-nav {
+        display: none;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+    .nexora-header {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        gap: 10px;
+    }
+
+    .header-logo {
+        font-size: 23px;
+    }
+
+    .header-settings {
+        padding: 9px 13px;
+        font-size: 12px;
+    }
+
+    .header-nav {
+        display: none;
+    }
+}

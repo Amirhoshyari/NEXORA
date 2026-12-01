@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>دستیار هوشمند | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .assistant-workspace {
+            display: flex;
+            align-items: stretch;
+            gap: 18px;
+            width: 100%;
+            min-height: calc(100vh - 80px);
+            padding: 20px;
+        }
+
+        /* Conversation panel */
+
+        .conversation-panel {
+            width: 280px;
+            min-width: 250px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .conversation-panel-header h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .new-chat-button {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font: inherit;
+            transition: 0.2s;
+        }
+
+        .new-chat-button:hover {
+            border-color: var(--primary);
+        }
+
+        .new-chat-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .conversation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .conversation-empty {
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+            padding: 20px 5px;
+        }
+
+        .conversation-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 0;
+        }
+
+        .conversation-item:hover {
+            background: var(--surface-light);
+        }
+
+        .conversation-item.active {
+            background: var(--surface-light);
+            border-color: var(--primary);
+        }
+
+        .conversation-select {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            text-align: right;
+            cursor: pointer;
+            font: inherit;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .conversation-actions {
+            display: flex;
+            flex-shrink: 0;
+            gap: 4px;
+        }
+
+        .conversation-action {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .conversation-action:hover {
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .conversation-action.delete:hover {
+            color: #ff5b65;
+        }
+
+        /* Main chat */
+
+        .assistant-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .assistant-container {
+            height: 100%;
+            min-height: 650px;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .assistant-heading {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .assistant-heading h1 {
+            margin: 0 0 6px;
+            font-size: 21px;
+        }
+
+        .assistant-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .assistant-messages {
+            flex: 1;
+            min-height: 0;
+            padding: 22px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .assistant-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .assistant-input-area input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-light);
+            color: var(--text);
+            outline: none;
+            font: inherit;
+        }
+
+        .assistant-input-area input:focus {
+            border-color: var(--primary);
+        }
+
+        .assistant-send-button {
+            border: none;
+            border-radius: 12px;
+            padding: 0 22px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .assistant-send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Message formatting */
+
+        .message-content {
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .message-content pre {
+            direction: ltr;
+            text-align: left;
+            overflow-x: auto;
+            padding: 12px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .message-content code {
+            overflow-wrap: anywhere;
+        }
+
+        .message-content h2,
+        .message-content h3,
+        .message-content h4 {
+            margin: 10px 0;
+        }
+
+        /* Tablet */
+
+        @media (max-width: 850px) {
+            .assistant-workspace {
+                gap: 12px;
+                padding: 12px;
+            }
+
+            .conversation-panel {
+                width: 230px;
+                min-width: 210px;
+            }
+
+            .assistant-container {
+                min-height: 600px;
+            }
+        }
+
+        /* Mobile */
+
+        @media (max-width: 700px) {
+            body {
+                overflow-x: hidden;
+            }
+
+            .assistant-workspace {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+                min-height: 0;
+            }
+
+            .assistant-workspace > [data-component="sidebar"] {
+                display: none !important;
+            }
+
+            .conversation-panel {
+                width: 100%;
+                min-width: 0;
+                max-height: 155px;
+                padding: 10px;
+                gap: 9px;
+            }
+
+            .conversation-panel-header h2 {
+                font-size: 15px;
+            }
+
+            .new-chat-button {
+                padding: 9px;
+                font-size: 13px;
+            }
+
+            .conversation-list {
+                display: flex;
+                flex-direction: row;
+                gap: 8px;
+                max-height: 55px;
+                min-height: 42px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scrollbar-width: thin;
+            }
+
+            .conversation-item {
+                flex: 0 0 190px;
+                min-width: 190px;
+                padding: 7px;
+            }
+
+            .conversation-select {
+                font-size: 12px;
+            }
+
+            .assistant-main {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .assistant-container {
+                width: 100%;
+                height: calc(100dvh - 275px);
+                min-height: 380px;
+                max-height: 750px;
+            }
+
+            .assistant-heading {
+                padding: 13px;
+            }
+
+            .assistant-heading h1 {
+                font-size: 17px;
+            }
+
+            .assistant-heading p {
+                font-size: 11px;
+            }
+
+            .assistant-messages {
+                padding: 13px;
+                gap: 12px;
+            }
+
+            .assistant-message {
+                max-width: 90% !important;
+                font-size: 13px;
+            }
+
+            .assistant-input-area {
+                padding: 10px;
+                gap: 7px;
+            }
+
+            .assistant-input-area input {
+                font-size: 13px;
+                padding: 11px;
+            }
+
+            .assistant-send-button {
+                white-space: nowrap;
+                font-size: 12px;
+                padding: 0 15px;
+            }
+        }
+
+        /* Small mobile */
+
+        @media (max-width: 400px) {
+            .assistant-workspace {
+                padding: 7px;
+            }
+
+            .conversation-item {
+                flex-basis: 165px;
+                min-width: 165px;
+            }
+
+            .assistant-container {
+                height: calc(100dvh - 255px);
+                min-height: 350px;
+            }
+
+            .assistant-heading h1 {
+                font-size: 15px;
+            }
+
+            .assistant-messages {
+                padding: 9px;
+            }
+
+            .assistant-input-area {
+                padding: 8px;
+            }
+
+            .assistant-send-button {
+                padding: 0 12px;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="assistant-workspace">
+
+        <aside class="conversation-panel">
+
+            <div class="conversation-panel-header">
+                <h2>گفتگوها</h2>
+            </div>
+
+            <button
+                type="button"
+                class="new-chat-button"
+                data-new-conversation>
+                + چت جدید
+            </button>
+
+            <div
+                class="conversation-list"
+                data-conversation-list>
+
+                <div class="conversation-empty">
+                    در حال بارگذاری گفتگوها...
+                </div>
+
+            </div>
+
+        </aside>
+
+        <div data-component="sidebar"></div>
+
+        <main class="assistant-main">
+
+            <section class="assistant-container">
+
+                <div class="assistant-heading">
+                    <h1>دستیار هوشمند NEXORA</h1>
+                    <p>گفتگو کن، سؤال بپرس و ایده‌هایت را دنبال کن.</p>
+                </div>
+
+                <div
+                    class="assistant-messages"
+                    data-assistant-messages>
+
+                    <div class="conversation-empty">
+                        یک گفتگو انتخاب کن یا چت جدید بساز.
+                    </div>
+
+                </div>
+
+                <div class="assistant-input-area">
+
+                    <input
+                        type="text"
+                        data-assistant-input
+                        placeholder="پیامت را بنویس..."
+                        autocomplete="off">
+
+                    <button
+                        type="button"
+                        class="assistant-send-button"
+                        data-assistant-send>
+                        ارسال
+                    </button>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/assistant.js"></script>
+    <script src="../js/components.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+
+/* =========================
+   TABLET
+========================= */
+
+@media (max-width: 1024px) {
+
+    .hero {
+        padding: 70px 5%;
+        gap: 30px;
+    }
+
+    .hero-content h1 {
+        font-size: 46px;
+    }
+
+    .features {
+        padding: 70px 5%;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-header {
+        padding: 18px 5%;
+    }
+
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 768px) {
+
+    .main-header {
+        min-height: 70px;
+        padding: 12px 5%;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .main-nav {
+        display: none;
+    }
+
+    .header-actions {
+        gap: 12px;
+        font-size: 12px;
+    }
+
+    .register-button {
+        padding: 8px 14px;
+        border-radius: 9px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 65px 6% 45px;
+        text-align: center;
+        gap: 30px;
+    }
+
+    .hero-content h1 {
+        font-size: 39px;
+    }
+
+    .hero-content > p {
+        font-size: 14px;
+        margin: auto;
+    }
+
+    .hero-actions {
+        justify-content: center;
+    }
+
+    .hero-caption {
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-visual {
+        min-height: 350px;
+    }
+
+    .dashboard-preview {
+        transform: none;
+        padding: 20px;
+    }
+
+    .features {
+        padding: 65px 6%;
+    }
+
+    .section-heading h2 {
+        font-size: 24px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .feature-card {
+        padding: 25px;
+    }
+
+    .final-cta {
+        padding: 65px 6%;
+    }
+
+    .final-cta h2 {
+        font-size: 23px;
+    }
+
+    .main-footer {
+        padding: 30px 15px;
+    }
+
+}
+
+/* =========================
+   SMALL MOBILE
+========================= */
+
+@media (max-width: 400px) {
+
+    .hero-content h1 {
+        font-size: 32px;
+    }
+
+    .hero-label {
+        font-size: 11px;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .hero-actions a {
+        width: 100%;
+        text-align: center;
+    }
+
+    .preview-cards {
+        gap: 6px;
+    }
+
+    .preview-card {
+        padding: 12px 5px;
+    }
+
+    .preview-card p {
+        font-size: 9px;
+    }
+
+    .preview-greeting h2 {
+        font-size: 17px;
+    }
+
+}
