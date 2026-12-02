@@ -1,12 +1,18 @@
+
 "use strict";
 
 /* =================================
    NEXORA - DASHBOARD
 ================================= */
 
-const DASHBOARD_API_URL = "http://localhost:3000/api";
+// Production API
+const DASHBOARD_API_URL = "https://nexora-api-euod.onrender.com/api";
 
 document.addEventListener("DOMContentLoaded", initializeDashboard);
+
+/* =================================
+   INITIALIZATION
+================================= */
 
 function initializeDashboard() {
     if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
@@ -30,7 +36,7 @@ function initializeDashboard() {
 }
 
 /* =================================
-   DASHBOARD GREETING
+   GREETING
 ================================= */
 
 function showDashboardGreeting() {
@@ -44,26 +50,24 @@ function showDashboardGreeting() {
     const language = getDashboardLanguage();
 
     if (language === "en") {
-        if (hour < 12) {
-            greeting.textContent = "Good morning! Welcome to NEXORA.";
-        } else if (hour < 18) {
-            greeting.textContent = "Good afternoon! Welcome to NEXORA.";
-        } else {
-            greeting.textContent = "Good evening! Welcome to NEXORA.";
-        }
+        greeting.textContent =
+            hour < 12
+                ? "Good morning! Welcome to NEXORA."
+                : hour < 18
+                    ? "Good afternoon! Welcome to NEXORA."
+                    : "Good evening! Welcome to NEXORA.";
     } else {
-        if (hour < 12) {
-            greeting.textContent = "صبح بخیر! به NEXORA خوش آمدی.";
-        } else if (hour < 18) {
-            greeting.textContent = "ظهر بخیر! به NEXORA خوش آمدی.";
-        } else {
-            greeting.textContent = "عصر بخیر! به NEXORA خوش آمدی.";
-        }
+        greeting.textContent =
+            hour < 12
+                ? "صبح بخیر! به NEXORA خوش آمدی."
+                : hour < 18
+                    ? "ظهر بخیر! به NEXORA خوش آمدی."
+                    : "عصر بخیر! به NEXORA خوش آمدی.";
     }
 }
 
 /* =================================
-   DASHBOARD DATE
+   DATE
 ================================= */
 
 function showDashboardDate() {
@@ -111,7 +115,9 @@ function getDashboardHeaders() {
 
     return {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        ...(token ? {
+            "Authorization": `Bearer ${token}`
+        } : {})
     };
 }
 
@@ -201,12 +207,12 @@ async function updateDashboardStats() {
         }
 
     } catch (error) {
-        console.error("Dashboard statistics error:", error);
-
-        const errorText = dashboardMessage(
-            "خطا",
-            "Error"
+        console.error(
+            "NEXORA Dashboard Error:",
+            error
         );
+
+        const errorText = dashboardMessage("خطا", "Error");
 
         if (tasksElement) tasksElement.textContent = errorText;
         if (completedElement) completedElement.textContent = errorText;
