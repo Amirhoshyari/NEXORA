@@ -1,35 +1,35 @@
-# 🚀 NEXORA — Smart Personal Command Center
+# NEXORA 🚀
+### Smart Personal Command Center
 
-**NEXORA** is a smart personal command center designed to help users manage their daily activities, tasks, notes, schedules, and reminders in one unified platform.
+NEXORA is a smart personal command center designed to help users manage their daily activities, tasks, notes, calendar events, and reminders in one unified platform.
 
 ## ✨ Features
 
-- Personal Dashboard
-- User Registration & Login
-- AI Assistant
-- Task Management
-- Calendar Management
-- Notes Management
-- Reminders & Notifications
-- Personal Settings
-- Persian & English Language Support
-- Dark & Light Themes
-- Progressive Web App (PWA)
+- 🔐 User Registration and Login
+- 🤖 AI Assistant (integration in progress)
+- ✅ Task Management
+- 📅 Calendar Management
+- 📝 Notes Management
+- 🔔 Reminders
+- 🌙 Dark and Light Themes
+- 🌐 Persian and English Languages
+- 📱 Responsive Web Interface
+- 📲 Progressive Web App (PWA)
 
 ## 🛠️ Technologies
 
-### Frontend
+**Frontend**
 - HTML5
 - CSS3
 - JavaScript
-- Progressive Web App (PWA)
+- Progressive Web App
 
-### Backend
+**Backend**
 - Node.js
 - Express.js
 - SQLite
-- JSON Web Token (JWT)
-- bcryptjs
+- REST API
+- JWT Authentication
 
 ## 📁 Project Structure
 
@@ -39,66 +39,50 @@ NEXORA/
 ├── frontend/
 ├── mobile/
 ├── docs/
-├── .gitignore
 ├── package.json
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ## ⚙️ Installation
 
-### 1. Clone the repository
+1. Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Amirhoshyari/NEXORA.git
 ```
 
-### 2. Install backend dependencies
+2. Navigate to the project:
 
 ```bash
-cd backend
+cd NEXORA
+```
+
+3. Install dependencies:
+
+```bash
 npm install
 ```
 
-### 3. Configure environment variables
+4. Configure your environment variables using `backend/.env.example`.
 
-Create a `.env` file inside the backend folder:
-
-```env
-PORT=3000
-JWT_SECRET=your_secure_secret
-```
-
-### 4. Start the backend
-
-```bash
-npm start
-```
-
-### 5. Run the frontend
-
-Open the frontend folder using Visual Studio Code and launch `index.html` with Live Server.
-
-## 🔐 Security
-
-- Password hashing with bcryptjs
-- JWT-based authentication
-- Environment variable protection
-- No passwords stored in plain text
+5. Start the backend using the appropriate start script.
 
 ## 🌍 Languages
 
 - Persian (فارسی)
 - English
 
-## 📱 Platform
+## 📌 Project Status
 
-NEXORA is designed for desktop and mobile experiences, with PWA installation support.
+NEXORA is under active development. Features and documentation are continuously being improved.
 
-## 🎯 Project Vision
+## 👨‍💻 Developer
 
-The goal of NEXORA is to create a unified digital environment that makes everyday life more organized, productive, and intelligent.
+**Amirhoshyari**
+
+GitHub: https://github.com/Amirhoshyari
 
 ---
 
-**NEXORA — Organize Your Life. Control Your World.**
-
+Built with ❤️ for a smarter everyday life.
