@@ -6,7 +6,7 @@
 ========================================= */
 
 (() => {
-    const API_BASE = "http://localhost:3000/api";
+    const API_BASE = "https://nexora-api-euod.onrender.com/api";
 
     const elements = {
         messages: document.querySelector("[data-assistant-messages]"),

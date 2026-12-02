@@ -5,7 +5,7 @@
    NEXORA - AUTHENTICATION
 ================================= */
 
-const API_URL = "http://localhost:3000/api";
+const API_URL = "https://nexora-api-euod.onrender.com/api";
 
 /* =================================
    USER SESSION

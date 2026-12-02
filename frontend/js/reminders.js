@@ -6,7 +6,7 @@
    Persian Calendar Edition
 ================================= */
 
-const NEXORA_API_URL = "http://localhost:3000/api";
+const NEXORA_API_URL = "https://nexora-api-euod.onrender.com/api";
 const REMINDERS_API_URL = `${NEXORA_API_URL}/reminders`;
 const PUSH_API_URL = `${NEXORA_API_URL}/push`;
 

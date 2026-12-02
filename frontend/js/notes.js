@@ -6,7 +6,7 @@
    SQLite API VERSION
 ================================= */
 
-const NOTES_API_URL = "http://localhost:3000/api/notes";
+https://nexora-api-euod.onrender.com/api
 
 document.addEventListener("DOMContentLoaded", initializeNotes);
 
