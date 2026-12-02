@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>تنظیمات | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        .settings-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .settings-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 5%;
+        }
+
+        .settings-heading {
+            margin-bottom: 30px;
+        }
+
+        .settings-heading p {
+            margin-top: 10px;
+            color: var(--muted);
+        }
+
+        .settings-container {
+            max-width: 800px;
+            padding: 25px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .settings-section {
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+
+        .settings-section h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .setting-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-item label {
+            font-weight: bold;
+        }
+
+        .setting-item select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface-light);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .settings-save {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .settings-message {
+            margin-top: 15px;
+            color: var(--secondary);
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .settings-layout {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .settings-main {
+                padding: 22px 14px;
+            }
+
+            .settings-container {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="settings-layout">
+
+        <div data-component="sidebar"></div>
+
+        <main class="settings-main">
+
+            <section class="settings-heading">
+                <h1>⚙️ تنظیمات NEXORA</h1>
+                <p>
+                    محیط برنامه رو مطابق سلیقه خودت شخصی‌سازی کن.
+                </p>
+            </section>
+
+            <section class="settings-container">
+
+                <div class="settings-section">
+
+                    <h2>🎨 ظاهر برنامه</h2>
+
+                    <div class="setting-item">
+
+                        <label for="themeSelect">
+                            پوسته برنامه
+                        </label>
+
+                        <select
+                            id="themeSelect"
+                            data-setting-theme>
+                            <option value="dark">تیره</option>
+                            <option value="light">روشن</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-section">
+
+                    <h2>🌐 زبان برنامه</h2>
+
+                    <div class="setting-item">
+
+                        <label for="languageSelect">
+                            زبان موردنظر
+                        </label>
+
+                        <select
+                            id="languageSelect"
+                            data-setting-language>
+                            <option value="fa">فارسی</option>
+                            <option value="en">English</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    class="settings-save"
+                    data-settings-save>
+                    ذخیره تنظیمات
+                </button>
+
+                <p
+                    class="settings-message"
+                    data-settings-message
+                    aria-live="polite">
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/settings.js"></script>
+
+</body>
+</html>

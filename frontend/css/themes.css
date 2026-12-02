@@ -1,0 +1,94 @@
+
+/* =========================
+   DARK THEME
+========================= */
+
+:root,
+[data-theme="dark"] {
+    --bg: #080d19;
+    --surface: #10192b;
+    --surface-light: #17243a;
+    --primary: #7868ff;
+    --secondary: #18d6c3;
+    --text: #f5f7ff;
+    --muted: #9aa8bd;
+    --border: rgba(255,255,255,0.09);
+}
+
+/* =========================
+   LIGHT THEME
+========================= */
+
+[data-theme="light"] {
+    --bg: #f4f6fc;
+    --surface: #ffffff;
+    --surface-light: #edf0fa;
+    --primary: #6554e8;
+    --secondary: #009e91;
+    --text: #182033;
+    --muted: #68748a;
+    --border: rgba(20,30,60,0.12);
+}
+
+/* =========================
+   APPLY THEME
+========================= */
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    transition: background 0.3s ease, color 0.3s ease;
+}
+
+.main-header,
+.dashboard-preview,
+.feature-card {
+    background-color: var(--surface);
+    border-color: var(--border);
+}
+
+.features {
+    background: var(--bg);
+}
+
+.preview-card {
+    background: var(--surface-light);
+}
+
+.secondary-button {
+    color: var(--text);
+    border-color: var(--border);
+}
+
+/* =========================
+   LIGHT THEME SPECIAL
+========================= */
+
+[data-theme="light"] .main-header {
+    background: rgba(255,255,255,0.92);
+}
+
+[data-theme="light"] .dashboard-preview {
+    box-shadow: 0 25px 80px rgba(30,40,80,0.12);
+}
+
+[data-theme="light"] .glow-circle {
+    opacity: 0.10;
+}
+
+[data-theme="light"] .preview-assistant {
+    background: rgba(0,158,145,0.06);
+}
+
+[data-theme="light"] .feature-card:hover {
+    background: #ffffff;
+}
+
+/* =========================
+   THEME TRANSITION
+========================= */
+
+* {
+    transition-property: background-color, border-color, color;
+    transition-duration: 0.2s;
+}

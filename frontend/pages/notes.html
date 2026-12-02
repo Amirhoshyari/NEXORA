@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>یادداشت‌ها | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        .notes-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .notes-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 5%;
+        }
+
+        .notes-heading {
+            margin-bottom: 30px;
+        }
+
+        .notes-heading p {
+            margin-top: 10px;
+            color: var(--muted);
+        }
+
+        .notes-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 22px;
+            margin-bottom: 30px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .notes-form textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 15px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            font: inherit;
+        }
+
+        .notes-form button {
+            align-self: flex-start;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .notes-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .note-item {
+            padding: 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .note-item p {
+            line-height: 1.9;
+        }
+
+        .note-item button {
+            margin-top: 18px;
+            padding: 9px 15px;
+            border: none;
+            border-radius: 9px;
+            background: #d94c62;
+            color: white;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        @media (max-width: 850px) {
+            .notes-layout {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .notes-main {
+                padding: 22px 14px;
+            }
+
+            .notes-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="notes-layout">
+
+        <div data-component="sidebar"></div>
+
+        <main class="notes-main">
+
+            <section class="notes-heading">
+                <h1>📝 یادداشت‌های من</h1>
+                <p>
+                    ایده‌ها، نوشته‌ها و نکات مهمت رو اینجا ذخیره کن.
+                </p>
+            </section>
+
+            <form class="notes-form" onsubmit="return false;">
+
+                <textarea
+                    data-note-input
+                    placeholder="یادداشت جدیدت رو بنویس..."
+                    aria-label="متن یادداشت جدید"
+                ></textarea>
+
+                <button type="button" data-note-add>
+                    + ذخیره یادداشت
+                </button>
+
+            </form>
+
+            <section>
+
+                <h2 style="margin-bottom: 20px;">
+                    یادداشت‌های ذخیره‌شده
+                </h2>
+
+                <div
+                    class="notes-list"
+                    data-note-list>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/notes.js"></script>
+
+</body>
+</html>

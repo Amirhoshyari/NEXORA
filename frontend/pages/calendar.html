@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080d19">
+
+    <title>تقویم هوشمند | NEXORA</title>
+
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/themes.css">
+
+    <style>
+        .calendar-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .calendar-main {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 5%;
+        }
+
+        .calendar-heading {
+            margin-bottom: 30px;
+        }
+
+        .calendar-heading p {
+            margin-top: 10px;
+            color: var(--muted);
+        }
+
+        .calendar-container {
+            padding: 25px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .calendar-toolbar h2 {
+            font-size: 21px;
+        }
+
+        .calendar-navigation {
+            display: flex;
+            gap: 10px;
+        }
+
+        .calendar-navigation button {
+            width: 42px;
+            height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface-light);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .calendar-weekdays,
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .calendar-weekdays {
+            margin-bottom: 12px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .calendar-day {
+            min-height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+            cursor: pointer;
+            font: inherit;
+            transition: 0.2s;
+        }
+
+        .calendar-day:hover {
+            border-color: var(--primary);
+        }
+
+        .calendar-day.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--secondary);
+        }
+
+        .calendar-day.empty {
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .calendar-selected {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            background: var(--surface-light);
+            color: var(--text);
+        }
+
+        @media (max-width: 850px) {
+            .calendar-layout {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .calendar-main {
+                padding: 20px 12px;
+            }
+
+            .calendar-container {
+                padding: 14px;
+            }
+
+            .calendar-weekdays,
+            .calendar-grid {
+                gap: 5px;
+            }
+
+            .calendar-day {
+                min-height: 43px;
+                border-radius: 8px;
+                font-size: 13px;
+            }
+
+            .calendar-toolbar h2 {
+                font-size: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body data-theme="dark">
+
+    <div data-component="header"></div>
+
+    <div class="calendar-layout">
+
+        <div data-component="sidebar"></div>
+
+        <main class="calendar-main">
+
+            <section class="calendar-heading">
+                <h1>📅 تقویم هوشمند</h1>
+                <p>
+                    تاریخ‌ها و برنامه‌های مهم خودت رو مدیریت کن.
+                </p>
+            </section>
+
+            <section class="calendar-container">
+
+                <div class="calendar-toolbar">
+
+                    <h2 data-calendar-title>
+                        تقویم
+                    </h2>
+
+                    <div class="calendar-navigation">
+
+                        <button
+                            type="button"
+                            data-calendar-prev
+                            aria-label="ماه قبل">
+                            ›
+                        </button>
+
+                        <button
+                            type="button"
+                            data-calendar-next
+                            aria-label="ماه بعد">
+                            ‹
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="calendar-weekdays">
+                    <span>شنبه</span>
+                    <span>یکشنبه</span>
+                    <span>دوشنبه</span>
+                    <span>سه‌شنبه</span>
+                    <span>چهارشنبه</span>
+                    <span>پنجشنبه</span>
+                    <span>جمعه</span>
+                </div>
+
+                <div
+                    class="calendar-grid"
+                    data-calendar-grid>
+                </div>
+
+                <div class="calendar-selected">
+                    <strong>تاریخ انتخاب‌شده:</strong>
+                    <span data-calendar-selected>
+                        هنوز تاریخی انتخاب نشده
+                    </span>
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div data-component="footer"></div>
+
+    <script src="../js/translations.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/components.js"></script>
+    <script src="../js/calendar.js"></script>
+
+</body>
+</html>
