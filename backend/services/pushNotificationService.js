@@ -3,8 +3,9 @@
 
 /* =================================
    NEXORA - PUSH NOTIFICATION SERVICE
-   OPTIONAL MODE
 ================================= */
+
+require("dotenv").config();
 
 const webpush = require("web-push");
 
@@ -13,15 +14,21 @@ const {
     allQuery
 } = require("../config/database");
 
+/* =================================
+   VAPID CONFIGURATION
+================================= */
+
 const publicKey = process.env.VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
 const subject = process.env.VAPID_SUBJECT;
 
-const PUSH_ENABLED = Boolean(
-    publicKey && privateKey && subject
+const pushEnabled = Boolean(
+    publicKey &&
+    privateKey &&
+    subject
 );
 
-if (PUSH_ENABLED) {
+if (pushEnabled) {
     webpush.setVapidDetails(
         subject,
         publicKey,
@@ -29,49 +36,83 @@ if (PUSH_ENABLED) {
     );
 
     console.log("NEXORA Push Service: Enabled.");
+
 } else {
-    console.log(
-        "NEXORA Push Service: Disabled (VAPID keys missing)."
+    console.warn(
+        "NEXORA Push Service: Disabled. VAPID keys are not configured."
     );
 }
 
+/* =================================
+   SEND NOTIFICATION TO ONE DEVICE
+================================= */
+
 async function sendToDevice(subscription, payload) {
-    if (!PUSH_ENABLED) return false;
+
+    if (!pushEnabled) {
+        return false;
+    }
+
+    const deviceSubscription = {
+        endpoint: subscription.endpoint,
+        keys: {
+            p256dh: subscription.p256dh,
+            auth: subscription.auth
+        }
+    };
 
     try {
         await webpush.sendNotification(
-            {
-                endpoint: subscription.endpoint,
-                keys: {
-                    p256dh: subscription.p256dh,
-                    auth: subscription.auth
-                }
-            },
+            deviceSubscription,
             JSON.stringify(payload),
-            { TTL: 3600 }
+            {
+                TTL: 60 * 60
+            }
         );
 
         return true;
 
     } catch (error) {
+
         console.error(
             "Push delivery error:",
             error.statusCode || error.message
         );
 
-        if ([404, 410].includes(error.statusCode)) {
-            await runQuery(
-                `DELETE FROM push_subscriptions WHERE endpoint = ?`,
-                [subscription.endpoint]
-            );
+        if (
+            error.statusCode === 404 ||
+            error.statusCode === 410
+        ) {
+            try {
+                await runQuery(
+                    `DELETE FROM push_subscriptions
+                     WHERE endpoint = ?`,
+                    [subscription.endpoint]
+                );
+
+                console.log(
+                    "Expired push subscription removed."
+                );
+
+            } catch (deleteError) {
+                console.error(
+                    "Subscription cleanup error:",
+                    deleteError
+                );
+            }
         }
 
         return false;
     }
 }
 
+/* =================================
+   PROCESS ONE REMINDER
+================================= */
+
 async function processReminder(reminder) {
-    if (!PUSH_ENABLED) {
+
+    if (!pushEnabled) {
         return {
             sent: false,
             reason: "Push notifications are disabled."
@@ -85,7 +126,7 @@ async function processReminder(reminder) {
         [reminder.user_id]
     );
 
-    if (!subscriptions.length) {
+    if (!subscriptions || !subscriptions.length) {
         return {
             sent: false,
             reason: "No registered devices."
@@ -94,22 +135,33 @@ async function processReminder(reminder) {
 
     const payload = {
         title: reminder.title || "یادآور NEXORA",
+
         body: reminder.description ||
             "زمان یادآور شما فرا رسیده است.",
-        url: "./pages/reminders.html",
+
+        url: "/pages/reminders.html",
+
         tag: `nexora-reminder-${reminder.id}`,
+
         reminderId: reminder.id
     };
 
     let successfulDeliveries = 0;
 
     for (const subscription of subscriptions) {
-        if (await sendToDevice(subscription, payload)) {
+
+        const delivered = await sendToDevice(
+            subscription,
+            payload
+        );
+
+        if (delivered) {
             successfulDeliveries++;
         }
     }
 
     if (successfulDeliveries > 0) {
+
         await runQuery(
             `UPDATE reminders
              SET notification_sent_at = ?
@@ -132,22 +184,35 @@ async function processReminder(reminder) {
 
     return {
         sent: false,
-        reason: "Delivery failed."
+        reason: "Delivery failed on all registered devices."
     };
 }
+
+/* =================================
+   PROCESS ALL DUE REMINDERS
+================================= */
 
 let processing = false;
 
 async function processDueReminders() {
-    if (!PUSH_ENABLED || processing) return;
+
+    if (!pushEnabled || processing) {
+        return;
+    }
 
     processing = true;
 
     try {
+
         const now = new Date().toISOString();
 
         const reminders = await allQuery(
-            `SELECT id, user_id, title, description, remind_at
+            `SELECT
+                id,
+                user_id,
+                title,
+                description,
+                remind_at
              FROM reminders
              WHERE completed = 0
                AND notification_sent_at IS NULL
@@ -156,30 +221,64 @@ async function processDueReminders() {
             [now]
         );
 
+        if (!reminders || !reminders.length) {
+            return;
+        }
+
+        console.log(
+            `NEXORA: Found ${reminders.length} due reminder(s).`
+        );
+
         for (const reminder of reminders) {
+
             try {
-                await processReminder(reminder);
+
+                const result = await processReminder(reminder);
+
+                if (result.sent) {
+
+                    console.log(
+                        `Reminder ${reminder.id} notification sent to ` +
+                        `${result.successfulDeliveries} device(s).`
+                    );
+
+                } else {
+
+                    console.log(
+                        `Reminder ${reminder.id} was not sent:`,
+                        result.reason
+                    );
+                }
+
             } catch (error) {
+
                 console.error(
-                    "Reminder processing error:",
+                    `Reminder ${reminder.id} processing error:`,
                     error
                 );
             }
         }
 
     } catch (error) {
+
         console.error(
-            "NEXORA reminder service error:",
+            "NEXORA reminder notification service error:",
             error
         );
 
     } finally {
+
         processing = false;
     }
 }
 
+/* =================================
+   EXPORTS
+================================= */
+
 module.exports = {
     sendToDevice,
     processReminder,
-    processDueReminders
+    processDueReminders,
+    pushEnabled
 };
