@@ -3,9 +3,8 @@
 
 /* =================================
    NEXORA - PUSH NOTIFICATION SERVICE
+   OPTIONAL MODE
 ================================= */
-
-require("dotenv").config();
 
 const webpush = require("web-push");
 
@@ -14,46 +13,42 @@ const {
     allQuery
 } = require("../config/database");
 
-/* =================================
-   VAPID CONFIGURATION
-================================= */
-
 const publicKey = process.env.VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
 const subject = process.env.VAPID_SUBJECT;
 
-if (!publicKey || !privateKey || !subject) {
-    throw new Error(
-        "NEXORA Push Service: VAPID configuration is incomplete."
+const PUSH_ENABLED = Boolean(
+    publicKey && privateKey && subject
+);
+
+if (PUSH_ENABLED) {
+    webpush.setVapidDetails(
+        subject,
+        publicKey,
+        privateKey
+    );
+
+    console.log("NEXORA Push Service: Enabled.");
+} else {
+    console.log(
+        "NEXORA Push Service: Disabled (VAPID keys missing)."
     );
 }
 
-webpush.setVapidDetails(
-    subject,
-    publicKey,
-    privateKey
-);
-
-/* =================================
-   SEND NOTIFICATION TO ONE DEVICE
-================================= */
-
 async function sendToDevice(subscription, payload) {
-    const deviceSubscription = {
-        endpoint: subscription.endpoint,
-        keys: {
-            p256dh: subscription.p256dh,
-            auth: subscription.auth
-        }
-    };
+    if (!PUSH_ENABLED) return false;
 
     try {
         await webpush.sendNotification(
-            deviceSubscription,
-            JSON.stringify(payload),
             {
-                TTL: 60 * 60
-            }
+                endpoint: subscription.endpoint,
+                keys: {
+                    p256dh: subscription.p256dh,
+                    auth: subscription.auth
+                }
+            },
+            JSON.stringify(payload),
+            { TTL: 3600 }
         );
 
         return true;
@@ -64,34 +59,25 @@ async function sendToDevice(subscription, payload) {
             error.statusCode || error.message
         );
 
-        // حذف اشتراک دستگاه‌هایی که دیگر معتبر نیستند
-        if (error.statusCode === 404 || error.statusCode === 410) {
-            try {
-                await runQuery(
-                    `DELETE FROM push_subscriptions
-                     WHERE endpoint = ?`,
-                    [subscription.endpoint]
-                );
-
-                console.log("Expired push subscription removed.");
-
-            } catch (deleteError) {
-                console.error(
-                    "Subscription cleanup error:",
-                    deleteError
-                );
-            }
+        if ([404, 410].includes(error.statusCode)) {
+            await runQuery(
+                `DELETE FROM push_subscriptions WHERE endpoint = ?`,
+                [subscription.endpoint]
+            );
         }
 
         return false;
     }
 }
 
-/* =================================
-   PROCESS ONE REMINDER
-================================= */
-
 async function processReminder(reminder) {
+    if (!PUSH_ENABLED) {
+        return {
+            sent: false,
+            reason: "Push notifications are disabled."
+        };
+    }
+
     const subscriptions = await allQuery(
         `SELECT endpoint, p256dh, auth
          FROM push_subscriptions
@@ -118,12 +104,7 @@ async function processReminder(reminder) {
     let successfulDeliveries = 0;
 
     for (const subscription of subscriptions) {
-        const delivered = await sendToDevice(
-            subscription,
-            payload
-        );
-
-        if (delivered) {
+        if (await sendToDevice(subscription, payload)) {
             successfulDeliveries++;
         }
     }
@@ -151,20 +132,14 @@ async function processReminder(reminder) {
 
     return {
         sent: false,
-        reason: "Delivery failed on all registered devices."
+        reason: "Delivery failed."
     };
 }
-
-/* =================================
-   PROCESS ALL DUE REMINDERS
-================================= */
 
 let processing = false;
 
 async function processDueReminders() {
-    if (processing) {
-        return;
-    }
+    if (!PUSH_ENABLED || processing) return;
 
     processing = true;
 
@@ -172,12 +147,7 @@ async function processDueReminders() {
         const now = new Date().toISOString();
 
         const reminders = await allQuery(
-            `SELECT
-                id,
-                user_id,
-                title,
-                description,
-                remind_at
+            `SELECT id, user_id, title, description, remind_at
              FROM reminders
              WHERE completed = 0
                AND notification_sent_at IS NULL
@@ -186,33 +156,12 @@ async function processDueReminders() {
             [now]
         );
 
-        if (!reminders.length) {
-            return;
-        }
-
-        console.log(
-            `NEXORA: Found ${reminders.length} due reminder(s).`
-        );
-
         for (const reminder of reminders) {
             try {
-                const result = await processReminder(reminder);
-
-                if (result.sent) {
-                    console.log(
-                        `Reminder ${reminder.id} notification sent to ` +
-                        `${result.successfulDeliveries} device(s).`
-                    );
-                } else {
-                    console.log(
-                        `Reminder ${reminder.id} was not sent:`,
-                        result.reason
-                    );
-                }
-
+                await processReminder(reminder);
             } catch (error) {
                 console.error(
-                    `Reminder ${reminder.id} processing error:`,
+                    "Reminder processing error:",
                     error
                 );
             }
@@ -220,7 +169,7 @@ async function processDueReminders() {
 
     } catch (error) {
         console.error(
-            "NEXORA reminder notification service error:",
+            "NEXORA reminder service error:",
             error
         );
 
@@ -228,10 +177,6 @@ async function processDueReminders() {
         processing = false;
     }
 }
-
-/* =================================
-   EXPORTS
-================================= */
 
 module.exports = {
     sendToDevice,
