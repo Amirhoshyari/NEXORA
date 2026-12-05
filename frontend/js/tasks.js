@@ -233,10 +233,13 @@ async function addTask() {
 
 async function toggleTask(id, completed) {
     try {
-        await tasksRequest(`${TASKS_API_URL}/${encodeURIComponent(id)}`, {
-            method: "PATCH",
-            body: JSON.stringify({ completed })
-        });
+        await tasksRequest(
+            `${TASKS_API_URL}/${encodeURIComponent(id)}`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({ completed })
+            }
+        );
 
         await loadTasks();
 
@@ -311,8 +314,6 @@ function renderTasks() {
             item.classList.add("completed");
         }
 
-        /* CHECKBOX */
-
         const checkbox = document.createElement("input");
 
         checkbox.type = "checkbox";
@@ -330,14 +331,10 @@ function renderTasks() {
             toggleTask(task.id, checkbox.checked);
         });
 
-        /* TITLE */
-
         const title = document.createElement("span");
 
         title.className = "task-title";
         title.textContent = task.title;
-
-        /* ACTIONS */
 
         const actions = document.createElement("div");
 
