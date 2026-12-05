@@ -62,7 +62,9 @@ function getNoteMessage(fa, en) {
 ================================= */
 
 function getNotesHeaders() {
-    const token = localStorage.getItem("nexora-token");
+    const token = typeof getAuthToken === "function"
+        ? getAuthToken()
+        : localStorage.getItem("nexora-token");
 
     return {
         "Content-Type": "application/json",
@@ -115,7 +117,9 @@ async function notesApiRequest(url, options = {}) {
 async function getNotes() {
     const data = await notesApiRequest(NOTES_API_URL);
 
-    return Array.isArray(data.notes) ? data.notes : [];
+    return Array.isArray(data.notes)
+        ? data.notes
+        : [];
 }
 
 /* =================================
@@ -152,13 +156,7 @@ async function addNote() {
 
     } catch (error) {
         console.error("Add note error:", error);
-
-        alert(
-            getNoteMessage(
-                "ذخیره یادداشت انجام نشد. اتصال سرور را بررسی کن.",
-                "Could not save the note. Check your server connection."
-            )
-        );
+        alert(error.message);
 
     } finally {
         if (button) button.disabled = false;
@@ -189,13 +187,7 @@ async function deleteNote(id) {
 
     } catch (error) {
         console.error("Delete note error:", error);
-
-        alert(
-            getNoteMessage(
-                "حذف یادداشت انجام نشد.",
-                "Could not delete the note."
-            )
-        );
+        alert(error.message);
     }
 }
 
@@ -233,22 +225,17 @@ async function renderNotes() {
             if (!note || typeof note.content !== "string") return;
 
             const card = document.createElement("article");
-
             card.className = "note-card";
 
-            /* CONTENT */
-
             const content = document.createElement("p");
-
             content.textContent = note.content;
-
-            /* DATE */
 
             const date = document.createElement("small");
 
-            const noteDate = new Date(note.createdAt);
+            const rawDate = note.createdAt || note.created_at;
+            const noteDate = rawDate ? new Date(rawDate) : null;
 
-            date.textContent = isNaN(noteDate.getTime())
+            date.textContent = !noteDate || isNaN(noteDate.getTime())
                 ? ""
                 : new Intl.DateTimeFormat(
                     language === "en" ? "en-US" : "fa-IR",
@@ -259,16 +246,10 @@ async function renderNotes() {
                     }
                 ).format(noteDate);
 
-            /* DELETE BUTTON */
-
             const deleteButton = document.createElement("button");
 
             deleteButton.type = "button";
-
-            deleteButton.textContent = getNoteMessage(
-                "حذف",
-                "Delete"
-            );
+            deleteButton.textContent = getNoteMessage("حذف", "Delete");
 
             deleteButton.setAttribute(
                 "aria-label",
@@ -292,7 +273,7 @@ async function renderNotes() {
 
         container.textContent = getNoteMessage(
             "دریافت یادداشت‌ها انجام نشد. اتصال سرور را بررسی کن.",
-            "Could not load notes. Check your server connection."
+            "Could not load notes. Check the server connection."
         );
     }
 }
