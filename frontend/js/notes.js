@@ -58,23 +58,17 @@ function getNoteMessage(fa, en) {
 }
 
 /* =================================
-   AUTH HEADERS
+   API HELPERS
 ================================= */
 
 function getNotesHeaders() {
-    const token = typeof getAuthToken === "function"
-        ? getAuthToken()
-        : localStorage.getItem("nexora-token");
+    const token = localStorage.getItem("nexora-token");
 
     return {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token || ""}`
     };
 }
-
-/* =================================
-   API REQUEST
-================================= */
 
 async function notesApiRequest(url, options = {}) {
     const response = await fetch(url, {
@@ -95,7 +89,7 @@ async function notesApiRequest(url, options = {}) {
         }
 
         throw new Error(
-            getNoteMessage(
+            data.message || getNoteMessage(
                 "نشست شما منقضی شده است.",
                 "Your session has expired."
             )
@@ -121,9 +115,7 @@ async function notesApiRequest(url, options = {}) {
 async function getNotes() {
     const data = await notesApiRequest(NOTES_API_URL);
 
-    return Array.isArray(data.notes)
-        ? data.notes
-        : [];
+    return Array.isArray(data.notes) ? data.notes : [];
 }
 
 /* =================================
@@ -132,7 +124,6 @@ async function getNotes() {
 
 async function addNote() {
     const input = document.querySelector("[data-note-input]");
-    const button = document.querySelector("[data-note-add]");
 
     if (!input) return;
 
@@ -143,13 +134,7 @@ async function addNote() {
         return;
     }
 
-    if (content.length > 10000) {
-        alert(getNoteMessage(
-            "متن یادداشت نباید بیشتر از ۱۰۰۰۰ کاراکتر باشد.",
-            "Note cannot exceed 10,000 characters."
-        ));
-        return;
-    }
+    const button = document.querySelector("[data-note-add]");
 
     if (button) button.disabled = true;
 
@@ -167,7 +152,13 @@ async function addNote() {
 
     } catch (error) {
         console.error("Add note error:", error);
-        alert(error.message);
+
+        alert(
+            getNoteMessage(
+                "ذخیره یادداشت انجام نشد. اتصال سرور را بررسی کن.",
+                "Could not save the note. Check your server connection."
+            )
+        );
 
     } finally {
         if (button) button.disabled = false;
@@ -179,10 +170,12 @@ async function addNote() {
 ================================= */
 
 async function deleteNote(id) {
-    const confirmed = confirm(getNoteMessage(
-        "آیا از حذف این یادداشت مطمئنی؟",
-        "Are you sure you want to delete this note?"
-    ));
+    const confirmed = confirm(
+        getNoteMessage(
+            "آیا از حذف این یادداشت مطمئنی؟",
+            "Are you sure you want to delete this note?"
+        )
+    );
 
     if (!confirmed) return;
 
@@ -196,7 +189,13 @@ async function deleteNote(id) {
 
     } catch (error) {
         console.error("Delete note error:", error);
-        alert(error.message);
+
+        alert(
+            getNoteMessage(
+                "حذف یادداشت انجام نشد.",
+                "Could not delete the note."
+            )
+        );
     }
 }
 
@@ -234,16 +233,20 @@ async function renderNotes() {
             if (!note || typeof note.content !== "string") return;
 
             const card = document.createElement("article");
+
             card.className = "note-card";
 
+            /* CONTENT */
+
             const content = document.createElement("p");
-            content.className = "note-content";
+
             content.textContent = note.content;
+
+            /* DATE */
 
             const date = document.createElement("small");
 
-            const createdAt = note.createdAt || note.created_at;
-            const noteDate = new Date(createdAt);
+            const noteDate = new Date(note.createdAt);
 
             date.textContent = isNaN(noteDate.getTime())
                 ? ""
@@ -256,11 +259,16 @@ async function renderNotes() {
                     }
                 ).format(noteDate);
 
+            /* DELETE BUTTON */
+
             const deleteButton = document.createElement("button");
 
             deleteButton.type = "button";
-            deleteButton.className = "note-delete-button";
-            deleteButton.textContent = getNoteMessage("حذف", "Delete");
+
+            deleteButton.textContent = getNoteMessage(
+                "حذف",
+                "Delete"
+            );
 
             deleteButton.setAttribute(
                 "aria-label",
@@ -275,6 +283,7 @@ async function renderNotes() {
             });
 
             card.append(content, date, deleteButton);
+
             container.appendChild(card);
         });
 
