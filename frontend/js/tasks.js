@@ -49,7 +49,7 @@ function getTasksHeaders() {
 
     return {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        "Authorization": `Bearer ${token || ""}`
     };
 }
 
@@ -233,7 +233,7 @@ async function addTask() {
 
 async function toggleTask(id, completed) {
     try {
-        await tasksRequest(`${TASKS_API_URL}/${id}`, {
+        await tasksRequest(`${TASKS_API_URL}/${encodeURIComponent(id)}`, {
             method: "PATCH",
             body: JSON.stringify({ completed })
         });
@@ -262,9 +262,10 @@ async function deleteTask(id) {
     if (!confirmed) return;
 
     try {
-        await tasksRequest(`${TASKS_API_URL}/${id}`, {
-            method: "DELETE"
-        });
+        await tasksRequest(
+            `${TASKS_API_URL}/${encodeURIComponent(id)}`,
+            { method: "DELETE" }
+        );
 
         await loadTasks();
 
