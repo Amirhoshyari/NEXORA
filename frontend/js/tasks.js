@@ -5,7 +5,7 @@
    NEXORA - TASK MANAGEMENT
 ================================= */
 
-const TASKS_API_URL = "https://nexora-api-euod.onrender.com/api";
+const TASKS_API_URL = "https://nexora-api-euod.onrender.com/api/tasks";
 
 let nexoraTasks = [];
 
