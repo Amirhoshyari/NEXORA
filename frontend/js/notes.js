@@ -3,12 +3,16 @@
 
 /* =================================
    NEXORA - NOTES
-   SQLite API VERSION
+   SQLITE API VERSION
 ================================= */
 
-https://nexora-api-euod.onrender.com/api
+const NOTES_API_URL = "https://nexora-api-euod.onrender.com/api/notes";
 
 document.addEventListener("DOMContentLoaded", initializeNotes);
+
+/* =================================
+   INITIALIZE
+================================= */
 
 function initializeNotes() {
     if (typeof isLoggedIn !== "function" || !isLoggedIn()) {
@@ -49,20 +53,28 @@ function getNotesLanguage() {
     }
 }
 
+function getNoteMessage(fa, en) {
+    return getNotesLanguage() === "en" ? en : fa;
+}
+
 /* =================================
-   API HELPERS
+   AUTH HEADERS
 ================================= */
 
 function getNotesHeaders() {
     const token = typeof getAuthToken === "function"
         ? getAuthToken()
-        : null;
+        : localStorage.getItem("nexora-token");
 
     return {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token || ""}`
     };
 }
+
+/* =================================
+   API REQUEST
+================================= */
 
 async function notesApiRequest(url, options = {}) {
     const response = await fetch(url, {
@@ -82,11 +94,21 @@ async function notesApiRequest(url, options = {}) {
             window.location.href = "./login.html";
         }
 
-        throw new Error(data.message || "Authentication required.");
+        throw new Error(
+            getNoteMessage(
+                "نشست شما منقضی شده است.",
+                "Your session has expired."
+            )
+        );
     }
 
     if (!response.ok) {
-        throw new Error(data.message || "Notes request failed.");
+        throw new Error(
+            data.message || getNoteMessage(
+                "درخواست یادداشت انجام نشد.",
+                "Notes request failed."
+            )
+        );
     }
 
     return data;
@@ -99,7 +121,9 @@ async function notesApiRequest(url, options = {}) {
 async function getNotes() {
     const data = await notesApiRequest(NOTES_API_URL);
 
-    return Array.isArray(data.notes) ? data.notes : [];
+    return Array.isArray(data.notes)
+        ? data.notes
+        : [];
 }
 
 /* =================================
@@ -108,14 +132,24 @@ async function getNotes() {
 
 async function addNote() {
     const input = document.querySelector("[data-note-input]");
+    const button = document.querySelector("[data-note-add]");
 
     if (!input) return;
 
     const content = input.value.trim();
 
-    if (!content) return;
+    if (!content) {
+        input.focus();
+        return;
+    }
 
-    const button = document.querySelector("[data-note-add]");
+    if (content.length > 10000) {
+        alert(getNoteMessage(
+            "متن یادداشت نباید بیشتر از ۱۰۰۰۰ کاراکتر باشد.",
+            "Note cannot exceed 10,000 characters."
+        ));
+        return;
+    }
 
     if (button) button.disabled = true;
 
@@ -126,16 +160,15 @@ async function addNote() {
         });
 
         input.value = "";
+
         await renderNotes();
+
         input.focus();
 
     } catch (error) {
         console.error("Add note error:", error);
-        alert(
-            getNotesLanguage() === "en"
-                ? "Could not save the note. Check your server connection."
-                : "ذخیره یادداشت انجام نشد. اتصال سرور را بررسی کن."
-        );
+        alert(error.message);
+
     } finally {
         if (button) button.disabled = false;
     }
@@ -146,6 +179,13 @@ async function addNote() {
 ================================= */
 
 async function deleteNote(id) {
+    const confirmed = confirm(getNoteMessage(
+        "آیا از حذف این یادداشت مطمئنی؟",
+        "Are you sure you want to delete this note?"
+    ));
+
+    if (!confirmed) return;
+
     try {
         await notesApiRequest(
             `${NOTES_API_URL}/${encodeURIComponent(id)}`,
@@ -156,12 +196,7 @@ async function deleteNote(id) {
 
     } catch (error) {
         console.error("Delete note error:", error);
-
-        alert(
-            getNotesLanguage() === "en"
-                ? "Could not delete the note."
-                : "حذف یادداشت انجام نشد."
-        );
+        alert(error.message);
     }
 }
 
@@ -176,9 +211,10 @@ async function renderNotes() {
 
     const language = getNotesLanguage();
 
-    container.textContent = language === "en"
-        ? "Loading notes..."
-        : "در حال دریافت یادداشت‌ها...";
+    container.textContent = getNoteMessage(
+        "در حال دریافت یادداشت‌ها...",
+        "Loading notes..."
+    );
 
     try {
         const notes = await getNotes();
@@ -186,9 +222,10 @@ async function renderNotes() {
         container.innerHTML = "";
 
         if (notes.length === 0) {
-            container.textContent = language === "en"
-                ? "You haven't added any notes yet."
-                : "هنوز یادداشتی ثبت نکرده‌ای.";
+            container.textContent = getNoteMessage(
+                "هنوز یادداشتی ثبت نکرده‌ای.",
+                "You haven't added any notes yet."
+            );
 
             return;
         }
@@ -200,10 +237,13 @@ async function renderNotes() {
             card.className = "note-card";
 
             const content = document.createElement("p");
+            content.className = "note-content";
             content.textContent = note.content;
 
             const date = document.createElement("small");
-            const noteDate = new Date(note.createdAt);
+
+            const createdAt = note.createdAt || note.created_at;
+            const noteDate = new Date(createdAt);
 
             date.textContent = isNaN(noteDate.getTime())
                 ? ""
@@ -217,16 +257,17 @@ async function renderNotes() {
                 ).format(noteDate);
 
             const deleteButton = document.createElement("button");
+
             deleteButton.type = "button";
-            deleteButton.textContent = language === "en"
-                ? "Delete"
-                : "حذف";
+            deleteButton.className = "note-delete-button";
+            deleteButton.textContent = getNoteMessage("حذف", "Delete");
 
             deleteButton.setAttribute(
                 "aria-label",
-                language === "en"
-                    ? "Delete this note"
-                    : "حذف این یادداشت"
+                getNoteMessage(
+                    "حذف این یادداشت",
+                    "Delete this note"
+                )
             );
 
             deleteButton.addEventListener("click", () => {
@@ -240,8 +281,9 @@ async function renderNotes() {
     } catch (error) {
         console.error("Load notes error:", error);
 
-        container.textContent = language === "en"
-            ? "Could not load notes. Check your server connection."
-            : "دریافت یادداشت‌ها انجام نشد. اتصال سرور را بررسی کن.";
+        container.textContent = getNoteMessage(
+            "دریافت یادداشت‌ها انجام نشد. اتصال سرور را بررسی کن.",
+            "Could not load notes. Check your server connection."
+        );
     }
 }
